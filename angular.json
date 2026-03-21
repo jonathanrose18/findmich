@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "pin": {
+    "standort": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -67,10 +67,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "pin:build:production"
+              "buildTarget": "standort:build:production"
             },
             "development": {
-              "buildTarget": "pin:build:development"
+              "buildTarget": "standort:build:development"
             }
           },
           "defaultConfiguration": "development"
