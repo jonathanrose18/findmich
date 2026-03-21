@@ -1,10 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 
 import { GeoService } from './geo.service';
+import { GlobeComponent } from './globe/globe';
 import type { GeoLocation } from './geo.interface';
 
 @Component({
   selector: 'app-root',
+  imports: [GlobeComponent],
+  standalone: true,
   template: `
     <div class="container">
       <h1>findmich 📍</h1>
@@ -17,14 +20,7 @@ import type { GeoLocation } from './geo.interface';
         <p class="error">{{ error() }}</p>
       }
 
-      @if (geo()) {
-        <div class="card">
-          <div class="location">{{ geo()!.city }}, {{ geo()!.region }}</div>
-          <div class="country">{{ geo()!.country }}</div>
-          <div class="coords">{{ geo()!.latitude }}° N, {{ geo()!.longitude }}° E</div>
-          <div class="ip">IP: {{ geo()!.ip }}</div>
-        </div>
-      }
+      <app-globe></app-globe>
     </div>
   `,
   styles: [
