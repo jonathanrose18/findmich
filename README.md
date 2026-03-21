@@ -12,7 +12,7 @@ The globe animates smoothly to your coordinates using an easing function on top 
 
 - Angular 21 with SSR (Express)
 - [cobe](https://github.com/shuding/cobe) for the WebGL globe
-- TypeScript, SCSS
+- TypeScript
 
 ## Development
 
