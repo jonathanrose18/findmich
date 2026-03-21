@@ -1,59 +1,34 @@
-# Findmich
+# findmich
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.3.
+A minimal web app that detects your location based on your IP address and displays it on an interactive 3D globe. It shows your city, country, region, coordinates, and IP address — no permissions required.
 
-## Development server
+## How it works
 
-To start a local development server, run:
+On the server side, the app reads geolocation headers injected by the infrastructure and passes them to the client via Angular's transfer state — meaning the location is resolved during SSR with zero client-side requests on the initial load. If transfer state is unavailable (e.g. direct client-side navigation), the app falls back to fetching `/api/location` from the Express server.
+
+The globe animates smoothly to your coordinates using an easing function on top of [cobe](https://github.com/shuding/cobe).
+
+## Stack
+
+- Angular 21 with SSR (Express)
+- [cobe](https://github.com/shuding/cobe) for the WebGL globe
+- TypeScript, SCSS
+
+## Development
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+App runs at `http://localhost:4200`.
 
-## Code scaffolding
+Note: Geolocation headers are only available in the deployed environment. Locally, all location fields will be empty.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Build
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Output is placed in `dist/findmich/`.

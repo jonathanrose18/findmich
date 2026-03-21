@@ -24,14 +24,13 @@ export class GeoService {
 
   getLocation(): Observable<GeoLocation> {
     if (isPlatformServer(this.platformId)) {
-      const request = this.request;
       const geo: GeoLocation = {
-        city: decodeURIComponent(request?.headers.get('x-vercel-ip-city') ?? ''),
-        country: request?.headers.get('x-vercel-ip-country') ?? '',
-        ip: request?.headers.get('x-forwarded-for') ?? '',
-        latitude: parseFloat(request?.headers.get('x-vercel-ip-latitude') ?? '0'),
-        longitude: parseFloat(request?.headers.get('x-vercel-ip-longitude') ?? '0'),
-        region: request?.headers.get('x-vercel-ip-country-region') ?? '',
+        city: decodeURIComponent(this.request?.headers.get('x-vercel-ip-city') ?? ''),
+        country: this.request?.headers.get('x-vercel-ip-country') ?? '',
+        ip: this.request?.headers.get('x-forwarded-for') ?? '',
+        latitude: parseFloat(this.request?.headers.get('x-vercel-ip-latitude') ?? '0'),
+        longitude: parseFloat(this.request?.headers.get('x-vercel-ip-longitude') ?? '0'),
+        region: this.request?.headers.get('x-vercel-ip-country-region') ?? '',
       };
       this.transferState.set(GEO_KEY, geo);
       return of(geo);
