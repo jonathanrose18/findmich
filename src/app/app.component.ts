@@ -1,4 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  OnInit,
+  ChangeDetectionStrategy,
+  computed,
+} from '@angular/core';
 
 import { GeoService } from './geo.service';
 import { GlobeComponent } from './globe/globe';
@@ -6,82 +13,114 @@ import type { GeoLocation } from './geo.interface';
 
 @Component({
   selector: 'app-root',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [GlobeComponent],
-  standalone: true,
   template: `
     <div class="container">
-      <h1>findmich 📍</h1>
+      <p class="label">du bist in</p>
 
       @if (loading()) {
-        <p class="loading">Standort wird gesucht...</p>
+        <h2 class="location">Standort wird gesucht…</h2>
+      } @else if (error()) {
+        <h2 class="location error">{{ error() }}</h2>
+      } @else {
+        <h2 class="location">{{ cityCountry() }}</h2>
       }
 
-      @if (error()) {
-        <p class="error">{{ error() }}</p>
-      }
+      <app-globe [lat]="lat()" [lon]="lon()" />
 
-      <app-globe></app-globe>
+      @if (!loading() && !error() && geo()) {
+        <p class="coords">
+          {{ coordsLabel() }}
+        </p>
+        <p class="ip">IP: {{ geo()!.ip }}</p>
+      }
     </div>
   `,
   styles: [
     `
+      :host {
+        display: block;
+      }
       .container {
-        min-height: 100vh;
+        min-height: 100svh;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        padding: 0 1.5rem;
         font-family: system-ui, sans-serif;
         background: #0a0a0a;
         color: #fafafa;
       }
-      h1 {
-        font-size: 2rem;
-        margin-bottom: 2rem;
-      }
-      .card {
-        background: #1a1a1a;
-        border: 1px solid #333;
-        border-radius: 12px;
-        padding: 2rem;
-        text-align: center;
-        min-width: 300px;
+      .label {
+        font-family: monospace;
+        font-size: 0.65rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin: 0;
       }
       .location {
-        font-size: 1.5rem;
+        font-size: min(10vw, 2.4rem);
         font-weight: 600;
-      }
-      .country {
-        font-size: 1.1rem;
-        color: #888;
-        margin-top: 0.5rem;
-      }
-      .coords {
-        font-family: monospace;
-        color: #666;
-        margin-top: 1rem;
-        font-size: 0.9rem;
-      }
-      .ip {
-        color: #444;
-        margin-top: 0.5rem;
-        font-size: 0.8rem;
-      }
-      .loading {
-        color: #888;
+        letter-spacing: 0.04em;
+        margin: 0.25rem 0 1rem;
+        text-align: center;
+        color: #fafafa;
       }
       .error {
         color: #ff6b6b;
       }
+      .coords {
+        font-family: monospace;
+        font-size: 0.75rem;
+        color: #666;
+        letter-spacing: 0.08em;
+        margin-top: 1rem;
+        text-align: center;
+      }
+      .ip {
+        font-family: monospace;
+        font-size: 0.65rem;
+        color: #444;
+        margin-top: 0.25rem;
+        text-align: center;
+      }
     `,
   ],
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   private geoService = inject(GeoService);
 
   geo = signal<GeoLocation | null>(null);
   loading = signal(true);
   error = signal('');
+
+  lat = computed(() => {
+    const v = this.geo()?.latitude;
+    return v ? parseFloat(v) : null;
+  });
+  lon = computed(() => {
+    const v = this.geo()?.longitude;
+    return v ? parseFloat(v) : null;
+  });
+
+  cityCountry = computed(() => {
+    const g = this.geo();
+    if (!g) return '';
+    return g.city && g.country ? `${g.city}, ${g.country}` : 'Unbekannter Standort';
+  });
+
+  coordsLabel = computed(() => {
+    const lat = this.lat();
+    const lon = this.lon();
+    if (lat === null || lon === null) return '';
+    return (
+      `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? 'N' : 'S'}` +
+      `, ${Math.abs(lon).toFixed(4)}°${lon >= 0 ? 'E' : 'W'}`
+    );
+  });
 
   ngOnInit() {
     this.geoService.getLocation().subscribe({
