@@ -8,6 +8,7 @@ import {
   afterNextRender,
   effect,
   signal,
+  computed,
 } from '@angular/core';
 import createGlobe from 'cobe';
 
@@ -21,6 +22,8 @@ const THRESHOLD = 0.0001;
     <div style="width: min(400px, 100%); aspect-ratio: 1; margin: 0 auto;">
       <canvas
         #globeCanvas
+        role="img"
+        [attr.aria-label]="ariaLabel()"
         style="width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease;"
       ></canvas>
     </div>
@@ -29,6 +32,12 @@ const THRESHOLD = 0.0001;
 export class GlobeComponent implements OnDestroy {
   lat = input<number | null>(null);
   lon = input<number | null>(null);
+  label = input('');
+
+  ariaLabel = computed(() => {
+    const l = this.label();
+    return l ? `Interaktiver Globus – ${l}` : 'Interaktiver Globus';
+  });
 
   private canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('globeCanvas');
   private globe: ReturnType<typeof createGlobe> | null = null;
@@ -41,14 +50,11 @@ export class GlobeComponent implements OnDestroy {
   constructor() {
     afterNextRender(() => {
       this.viewReady.set(true);
-      this.createGlobe(null, null);
     });
 
     effect(() => {
-      const lat = this.lat();
-      const lon = this.lon();
-      if (!this.viewReady() || lat === null || lon === null) return;
-      this.createGlobe(lat, lon);
+      if (!this.viewReady()) return;
+      this.createGlobe(this.lat(), this.lon());
     });
   }
 

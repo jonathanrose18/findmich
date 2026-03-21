@@ -2,10 +2,10 @@ import {
   Component,
   inject,
   signal,
-  OnInit,
   ChangeDetectionStrategy,
   computed,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { GeoService } from './geo.service';
 import { GlobeComponent } from './globe/globe';
@@ -17,19 +17,21 @@ import type { GeoLocation } from './geo.interface';
   imports: [GlobeComponent],
   template: `
     <div class="container">
-      <p class="label">du bist in</p>
+      <p class="label" aria-hidden="true">du bist in</p>
 
-      @if (loading()) {
-        <h2 class="location">Standort wird gesucht…</h2>
-      } @else if (error()) {
-        <h2 class="location error">{{ error() }}</h2>
-      } @else {
-        <h2 class="location">{{ cityCountry() }}</h2>
-      }
+      <div aria-live="polite" aria-atomic="true">
+        @if (loading()) {
+          <h1 class="location">Standort wird gesucht…</h1>
+        } @else if (error() !== null) {
+          <h1 class="location error">{{ error() }}</h1>
+        } @else {
+          <h1 class="location">{{ cityCountry() }}</h1>
+        }
+      </div>
 
-      <app-globe [lat]="lat()" [lon]="lon()" />
+      <app-globe [lat]="lat()" [lon]="lon()" [label]="cityCountry()" />
 
-      @if (!loading() && !error() && geo()) {
+      @if (!loading() && error() === null && geo()) {
         <p class="coords">
           {{ coordsLabel() }}
         </p>
@@ -56,7 +58,7 @@ import type { GeoLocation } from './geo.interface';
       .label {
         font-family: monospace;
         font-size: 0.65rem;
-        color: #666;
+        color: #888;
         text-transform: uppercase;
         letter-spacing: 0.12em;
         margin: 0;
@@ -75,7 +77,7 @@ import type { GeoLocation } from './geo.interface';
       .coords {
         font-family: monospace;
         font-size: 0.75rem;
-        color: #666;
+        color: #888;
         letter-spacing: 0.08em;
         margin-top: 1rem;
         text-align: center;
@@ -83,28 +85,22 @@ import type { GeoLocation } from './geo.interface';
       .ip {
         font-family: monospace;
         font-size: 0.65rem;
-        color: #444;
+        color: #777;
         margin-top: 0.25rem;
         text-align: center;
       }
     `,
   ],
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   private geoService = inject(GeoService);
 
   geo = signal<GeoLocation | null>(null);
   loading = signal(true);
-  error = signal('');
+  error = signal<string | null>(null);
 
-  lat = computed(() => {
-    const v = this.geo()?.latitude;
-    return v ? parseFloat(v) : null;
-  });
-  lon = computed(() => {
-    const v = this.geo()?.longitude;
-    return v ? parseFloat(v) : null;
-  });
+  lat = computed(() => this.geo()?.latitude ?? null);
+  lon = computed(() => this.geo()?.longitude ?? null);
 
   cityCountry = computed(() => {
     const g = this.geo();
@@ -122,8 +118,8 @@ export class AppComponent implements OnInit {
     );
   });
 
-  ngOnInit() {
-    this.geoService.getLocation().subscribe({
+  constructor() {
+    this.geoService.getLocation().pipe(takeUntilDestroyed()).subscribe({
       next: (data) => {
         this.geo.set(data);
         this.loading.set(false);
