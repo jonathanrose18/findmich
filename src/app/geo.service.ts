@@ -44,7 +44,7 @@ export class GeoService {
     }
 
     return this.http
-      .get<GeoLocation>('/ip')
+      .get<GeoLocation>('/api/location')
       .pipe(tap((geo) => this.transferState.set(GEO_KEY, geo)));
   }
 }
