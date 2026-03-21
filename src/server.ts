@@ -23,7 +23,7 @@ const angularApp = new AngularNodeAppEngine();
  * });
  * ```
  */
-app.get('/api/location', (req, res) => {
+app.get('/ip', (req, res) => {
   const geo = {
     city: decodeURIComponent((req.headers['x-vercel-ip-city'] as string) || ''),
     country: (req.headers['x-vercel-ip-country'] as string) || '',

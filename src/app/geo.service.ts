@@ -1,5 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, PLATFORM_ID, makeStateKey, TransferState, REQUEST } from '@angular/core';
+import {
+  Injectable,
+  inject,
+  PLATFORM_ID,
+  makeStateKey,
+  TransferState,
+  REQUEST,
+} from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -36,8 +43,8 @@ export class GeoService {
       return of(geo);
     }
 
-    return this.http.get<GeoLocation>('/api/location').pipe(
-      tap((geo) => this.transferState.set(GEO_KEY, geo)),
-    );
+    return this.http
+      .get<GeoLocation>('/ip')
+      .pipe(tap((geo) => this.transferState.set(GEO_KEY, geo)));
   }
 }
