@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "findmich": {
+    "pin": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -29,9 +29,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
+            "styles": ["src/styles.scss"],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
@@ -69,10 +67,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "findmich:build:production"
+              "buildTarget": "pin:build:production"
             },
             "development": {
-              "buildTarget": "findmich:build:development"
+              "buildTarget": "pin:build:development"
             }
           },
           "defaultConfiguration": "development"

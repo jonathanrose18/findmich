@@ -1,4 +1,4 @@
-# findmich
+# pin
 
 A minimal web app that detects your location based on your IP address and displays it on an interactive 3D globe. It shows your city, country, region, coordinates, and IP address — no permissions required.
 
@@ -31,4 +31,4 @@ Note: Geolocation headers are only available in the deployed environment. Locall
 ng build
 ```
 
-Output is placed in `dist/findmich/`.
+Output is placed in `dist/finpindmich/`.
